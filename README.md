@@ -139,3 +139,20 @@ const {
   sendNetworkTotal
 } = await Ping.getTrafficStats();
 ```
+
+### TypeScript
+
+The package is implemented in TypeScript and includes generated type
+declarations. The options and result types can also be imported directly:
+
+```typescript
+import Ping, { type PingOptions, type TrafficStats } from 'react-native-ping';
+
+const options: PingOptions = { timeout: 1000 };
+const latency: number = await Ping.start('1.1.1.1', options);
+const stats: TrafficStats = await Ping.getTrafficStats();
+```
+
+To build the distributable JavaScript and declarations from source, run
+`npm run build`. The `prepare` script runs the same build before npm packs the
+library.

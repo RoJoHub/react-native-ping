@@ -1,10 +1,15 @@
 {
   "name": "react-native-ping",
-  "version": "1.2.8",
+  "version": "2.0.0",
   "description": "Highly accurate ICMP Ping controller for React Native",
-  "main": "index.js",
-  "types": "index.d.ts",
+  "main": "./lib/module/index.js",
+  "module": "./lib/module/index.js",
+  "types": "./lib/typescript/src/index.d.ts",
+  "source": "./src/index.ts",
   "scripts": {
+    "build": "bob build",
+    "prepare": "bob build",
+    "typecheck": "tsc --noEmit",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [
@@ -20,5 +25,30 @@
   "license": "MIT",
   "peerDependencies": {
     "react-native": ">=0.41.2"
+  },
+  "swiftpmConfig": {
+    "name": "ReactNativePing"
+  },
+  "devDependencies": {
+    "react-native-builder-bob": "^0.44.2",
+    "typescript": "^6.0.3"
+  },
+  "react-native-builder-bob": {
+    "source": "src",
+    "output": "lib",
+    "targets": [
+      [
+        "module",
+        {
+          "esm": true
+        }
+      ],
+      [
+        "typescript",
+        {
+          "project": "tsconfig.build.json"
+        }
+      ]
+    ]
   }
 }
