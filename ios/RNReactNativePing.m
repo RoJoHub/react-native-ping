@@ -35,7 +35,8 @@ RCT_EXPORT_METHOD(
     unsigned long long timeout = 1000.0;
     if (nsTimeout) {
         timeout = nsTimeout.unsignedLongLongValue;
-        ping.timeout = timeout;
+        // GBPing.timeout is an NSTimeInterval in seconds; the JS API accepts ms.
+        ping.timeout = (NSTimeInterval)timeout / 1000.0;
     }
     
     NSNumber *nsPayloadSize = option[@"payloadSize"];
@@ -44,46 +45,44 @@ RCT_EXPORT_METHOD(
         ping.payloadSize = payloadSize;
     }
     __block BOOL callbackCalled = NO;
+    void (^finish)(NSNumber *, NSError *) = ^(NSNumber *result, NSError *error) {
+        // GBPing invokes success and failure callbacks on different threads.
+        // Serialize the one-shot state and Promise settlement on methodQueue.
+        dispatch_async(_queue, ^{
+            if (callbackCalled) {
+                return;
+            }
+            callbackCalled = YES;
+
+            GBPing *activePing = ping;
+            ping = nil;
+            [activePing stop];
+
+            if (error) {
+                reject(@(error.code).stringValue, error.domain, error);
+            } else {
+                resolve(result);
+            }
+        });
+    };
 
     [ping setupWithBlock:^(BOOL success, NSError *_Nullable err) {
         if (!success) {
-            callbackCalled = YES;
-            reject(@(err.code).stringValue,err.domain,err);
+            finish(nil, err);
             return;
         }
         [ping startPingingWithBlock:^(GBPingSummary *summary) {
-            if (!ping) {
-                return;
-            }
-            if (!callbackCalled) {
-                callbackCalled = YES;
-                resolve(@(@(summary.rtt * 1000).intValue));
-            }
-            
-            [ping stop];
-            ping = nil;
+            NSNumber *rttMilliseconds = @((NSInteger)(summary.rtt * 1000));
+            finish(rttMilliseconds, nil);
         } fail:^(NSError *_Nonnull error) {
-            if (!ping) {
-                return;
-            }
-            if (!callbackCalled) {
-                callbackCalled = YES;
-                reject(@(error.code).stringValue,error.domain,error);
-            }
-            [ping stop];
-            ping = nil;
+            finish(nil, error);
         }];
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(timeout * NSEC_PER_MSEC)), _queue, ^{
-            if (!ping) {
+            if (callbackCalled) {
                 return;
             }
-            ping = nil;
             DEFINE_NSError(timeoutError,PingUtil_Message_Timeout)
-            
-            if (!callbackCalled) {
-                callbackCalled = YES;
-                reject(@(timeoutError.code).stringValue,timeoutError.domain,timeoutError);
-            }
+            finish(nil, timeoutError);
         });
     }];
 }

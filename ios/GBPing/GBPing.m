@@ -378,10 +378,10 @@ static NSTimeInterval const kDefaultTimeout =           2.0;
         return;
     }
 
-    //set socket timeout
+    // set socket timeout. GBPing.timeout is in seconds, including fractions.
     struct timeval tv;
-    tv.tv_sec = self.timeout / 1000;
-    tv.tv_usec = 0;
+    tv.tv_sec = (time_t)self.timeout;
+    tv.tv_usec = (suseconds_t)((self.timeout - (NSTimeInterval)tv.tv_sec) * 1000000.0);
     if (setsockopt(self.socket, SOL_SOCKET, SO_RCVTIMEO,&tv,sizeof(tv)) < 0) {
         NSLog(@"Set Timeput Error");
     }
@@ -468,6 +468,11 @@ static NSTimeInterval const kDefaultTimeout =           2.0;
                 }
             }
         }
+    } else if (err == EAGAIN || err == EWOULDBLOCK || err == EINTR) {
+        // A receive timeout is expected while waiting for the JS-level timeout.
+        // Return to listenLoop so it can observe isPinging after stop.
+        free(buffer);
+        return;
     } else {
         //we failed to read the data, so shut everything down.
         if (err == 0) {
@@ -503,8 +508,11 @@ static NSTimeInterval const kDefaultTimeout =           2.0;
 
             NSTimeInterval runUntil = CFAbsoluteTimeGetCurrent() + self.pingPeriod;
             NSTimeInterval time = 0;
-            while (runUntil > time) {
-                NSDate *runUntilDate = [NSDate dateWithTimeIntervalSinceReferenceDate:runUntil];
+            while (runUntil > time && self.isPinging) {
+                // Check the stop flag at short intervals instead of leaving a
+                // sender thread asleep for the full ping period after stop.
+                NSTimeInterval nextCheck = MIN(runUntil, CFAbsoluteTimeGetCurrent() + 0.05);
+                NSDate *runUntilDate = [NSDate dateWithTimeIntervalSinceReferenceDate:nextCheck];
                 [[NSRunLoop currentRunLoop] runUntilDate:runUntilDate];
 
                 time = CFAbsoluteTimeGetCurrent();
