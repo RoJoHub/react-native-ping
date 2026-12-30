@@ -156,3 +156,8 @@ const stats: TrafficStats = await Ping.getTrafficStats();
 To build the distributable JavaScript and declarations from source, run
 `npm run build`. The `prepare` script runs the same build before npm packs the
 library.
+
+## License and attribution
+
+This project is licensed under the MIT License. If you fork or adapt it, please
+retain the copyright and license notices.
