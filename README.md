@@ -1,20 +1,29 @@
 # react-native-ping
 
-[![NPM version][npm-image]][npm-url] [![build status][travis-image]][travis-url] [![Test coverage][coveralls-image]][coveralls-url] [![David deps][david-image]][david-url] [![node version][node-image]][node-url] [![npm download][download-image]][download-url] [![npm license][license-image]][download-url]
+[![NPM version][npm-image]][npm-url] [![node version][node-image]][node-url] [![npm download][download-image]][download-url] [![npm license][license-image]][download-url]
 
 [npm-image]: https://img.shields.io/npm/v/react-native-ping.svg?style=flat-square
 [npm-url]: https://npmjs.org/package/react-native-ping
-[travis-image]: https://img.shields.io/travis/RoJoHub/react-native-ping.svg?style=flat-square
-[travis-url]: https://travis-ci.org/RoJoHub/react-native-ping
-[coveralls-image]: https://img.shields.io/coveralls/RoJoHub/react-native-ping.svg?style=flat-square
-[coveralls-url]: https://coveralls.io/r/RoJoHub/react-native-ping?branch=master
-[david-image]: https://img.shields.io/david/RoJoHub/react-native-ping.svg?style=flat-square
-[david-url]: https://david-dm.org/RoJoHub/react-native-ping
 [node-image]: https://img.shields.io/badge/node.js-%3E=_4.0-green.svg?style=flat-square
 [node-url]: http://nodejs.org/download/
 [download-image]: https://img.shields.io/npm/dm/react-native-ping.svg?style=flat-square
 [download-url]: https://npmjs.org/package/react-native-ping
 [license-image]: https://img.shields.io/npm/l/react-native-ping.svg
+
+## Version
+
+The current repository version is **v2.0.0**. This version has not been
+published to npm yet. The latest published npm version is **v1.2.8**; install
+that version with `npm install react-native-ping@1.2.8 --save` until v2.0.0 is
+released.
+
+### Changes planned for v2.0.0
+
+- Migrate the library entry point to TypeScript and build JavaScript plus type declarations.
+- Add Swift Package Manager support for React Native iOS autolinking.
+- Fix iOS timeout unit conversion, Promise settlement races, and ping thread cleanup.
+- Add the MIT license and attribution guidance.
+- Upgrade the example app to React Native 0.89.1.
 
 ## Getting started
 
